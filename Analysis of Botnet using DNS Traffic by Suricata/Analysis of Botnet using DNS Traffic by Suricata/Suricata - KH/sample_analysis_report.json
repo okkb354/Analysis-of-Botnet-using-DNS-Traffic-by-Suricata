@@ -1,0 +1,59 @@
+{
+  "timestamp": "2025-08-12T12:28:15.214839",
+  "summary": {
+    "total_alerts": 2,
+    "total_dns_queries": 2,
+    "unique_source_ips": 2,
+    "unique_domains": 2,
+    "nxdomain_responses": 1
+  },
+  "alert_breakdown": {
+    "dga_alerts": 1,
+    "tunneling_alerts": 1,
+    "fast_flux_alerts": 0,
+    "nxdomain_alerts": 0
+  },
+  "dns_query_types": {
+    "dns_a_queries": 2
+  },
+  "timeline_analysis": {},
+  "top_threats": {
+    "top_ips": [
+      {
+        "ip": "192.168.1.100",
+        "risk_score": 25,
+        "risk_level": "Medium",
+        "alert_count": 1,
+        "categories": [
+          "trojan-activity"
+        ]
+      },
+      {
+        "ip": "192.168.1.101",
+        "risk_score": 25,
+        "risk_level": "Medium",
+        "alert_count": 1,
+        "categories": [
+          "policy-violation"
+        ]
+      }
+    ],
+    "top_domains": [
+      {
+        "domain": "nonexistentdomain12345.com",
+        "risk_score": 55,
+        "risk_level": "Critical",
+        "query_count": 1,
+        "source_count": 1
+      }
+    ]
+  },
+  "recommendations": [
+    {
+      "priority": "Medium",
+      "category": "NXDomain Rate",
+      "description": "High rate of NXDomain responses may indicate scanning or DGA activity.",
+      "action": "Investigate sources with high NXDomain rates"
+    }
+  ]
+}

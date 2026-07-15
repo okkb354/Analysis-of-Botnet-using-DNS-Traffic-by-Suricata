@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Botnet Monitoring Dashboard</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Orbitron:wght@600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #0e141b;
+            --panel: #161d27;
+            --accent: #3b82f6;
+            --danger: #ef4444;
+            --warn: #f59e0b;
+            --ok: #10b981;
+            --text: #f3f4f6;
+            --muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: 'Inter',sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: #111827;
+            border-bottom: 2px solid var(--accent);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 0 20px rgba(0,0,0,.4);
+        }
+
+            .navbar h1 {
+                font-family: 'Orbitron',sans-serif;
+                font-size: 1.8rem;
+                color: var(--accent);
+                letter-spacing: 2px;
+                text-shadow: 0 0 12px var(--accent);
+            }
+
+        .clock {
+            font-weight: 600;
+            color: var(--muted);
+            font-size: 1rem
+        }
+
+        .container {
+            flex: 1;
+            padding: 30px;
+            max-width: 1600px;
+            margin: auto;
+            width: 100%
+        }
+
+        /* Buttons */
+        .controls {
+            text-align: center;
+            margin: 25px 0
+        }
+
+        .btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 14px 28px;
+            margin: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all .3s ease;
+            box-shadow: 0 4px 12px rgba(59,130,246,.4);
+        }
+
+            .btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 18px rgba(59,130,246,.6)
+            }
+
+            .btn.danger {
+                background: var(--danger);
+                box-shadow: 0 4px 12px rgba(239,68,68,.4)
+            }
+
+                .btn.danger:hover {
+                    box-shadow: 0 6px 18px rgba(239,68,68,.7)
+                }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat {
+            background: var(--panel);
+            padding: 22px;
+            border-radius: 14px;
+            text-align: center;
+            box-shadow: 0 8px 16px rgba(0,0,0,.3);
+            animation: fadeUp .6s ease both;
+        }
+
+            .stat .icon {
+                font-size: 2rem;
+                margin-bottom: 6px
+            }
+
+            .stat .value {
+                font-size: 1.9rem;
+                font-weight: 800;
+                margin: 4px 0
+            }
+
+        .ok {
+            color: var(--ok)
+        }
+
+        .warn {
+            color: var(--warn)
+        }
+
+        .dangerTxt {
+            color: var(--danger)
+        }
+
+        /* Panels */
+        .main {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px
+        }
+
+        .panel {
+            background: var(--panel);
+            padding: 20px;
+            border-radius: 14px;
+            box-shadow: 0 6px 14px rgba(0,0,0,.4);
+            animation: fadeUp .8s ease both;
+        }
+
+            .panel h2 {
+                font-family: 'Orbitron',sans-serif;
+                font-size: 1.4rem;
+                color: var(--accent);
+                margin-bottom: 15px;
+                border-bottom: 2px solid var(--accent);
+                padding-bottom: 8px;
+            }
+
+        /* Alerts */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .95rem
+        }
+
+        th, td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #2c3440
+        }
+
+        th {
+            color: var(--accent);
+            text-align: left
+        }
+
+        tr.critical {
+            background: rgba(239,68,68,.15)
+        }
+
+        tr.high {
+            background: rgba(245,158,11,.15)
+        }
+
+        tr.medium {
+            background: rgba(59,130,246,.15)
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: .75rem;
+            font-weight: 700
+        }
+
+            .badge.critical {
+                background: var(--danger);
+                color: white
+            }
+
+            .badge.high {
+                background: var(--warn);
+                color: #111
+            }
+
+            .badge.medium {
+                background: var(--accent);
+                color: white
+            }
+
+        /* Top threats */
+        .threats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px
+        }
+
+        .threat-card {
+            background: #1e2633;
+            padding: 14px;
+            border-radius: 10px;
+            transition: transform .2s;
+        }
+
+            .threat-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 0 10px rgba(59,130,246,.4)
+            }
+
+        .threat-title {
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 4px;
+            word-break: break-all
+        }
+
+        .threat-meta {
+            font-size: .85rem;
+            color: var(--muted)
+        }
+
+        .threat-score {
+            display: inline-block;
+            margin-top: 6px;
+            font-weight: 700;
+            font-size: .8rem;
+            padding: 4px 8px;
+            border-radius: 8px
+        }
+
+            .threat-score.critical {
+                background: var(--danger);
+                color: #fff
+            }
+
+            .threat-score.high {
+                background: var(--warn);
+                color: #111
+            }
+
+            .threat-score.medium {
+                background: var(--accent);
+                color: #fff
+            }
+
+        /* Analyzer */
+        .an-row {
+            display: flex;
+            gap: 12px;
+            margin: 14px 0
+        }
+
+            .an-row input {
+                flex: 1;
+                padding: 12px;
+                border-radius: 8px;
+                border: 1px solid #374151;
+                background: #0f172a;
+                color: #f9fafb
+            }
+
+        .analysis {
+            margin-top: 14px;
+            background: #111827;
+            border: 1px solid #374151;
+            border-radius: 10px;
+            padding: 14px;
+            font-family: monospace;
+            font-size: .9rem;
+            color: var(--ok);
+            display: none
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        @media(max-width:960px) {
+            .main {
+                grid-template-columns: 1fr
+            }
+
+            .threats-grid {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🛡️ Botnet Dashboard</h1>
+        <div class="clock" id="clock"></div>
+    </div>
+
+    <div class="container">
+        <div class="controls">
+            <button class="btn" onclick="refreshData()">🔄 Refresh</button>
+            <button class="btn" onclick="exportReport()">📊 Export</button>
+            <button class="btn danger" onclick="clearAlerts()">🗑️ Clear Alerts</button>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <div class="main">
+            <!-- Alerts -->
+            <div class="panel">
+                <h2>🚨 Recent Alerts</h2>
+                <table>
+                    <thead><tr><th>Time</th><th>Source</th><th>Domain</th><th>Severity</th><th>Description</th></tr></thead>
+                    <tbody id="alertsList"></tbody>
+                </table>
+            </div>
+
+            <!-- Top Threats -->
+            <div class="panel">
+                <h2>⚠️ Top Threats</h2>
+                <div class="threats-grid">
+                    <div><h3 style="color:var(--accent);margin-bottom:10px;">Top Domains</h3><div id="domainList"></div></div>
+                    <div><h3 style="color:var(--accent);margin-bottom:10px;">Top Source IPs</h3><div id="ipList"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analyzer -->
+        <div class="panel" style="margin-top:20px">
+            <h2>🔍 Domain Analyzer</h2>
+            <div class="an-row">
+                <input id="domainInput" placeholder="Enter domain (e.g. suspicious.com)">
+                <button class="btn" onclick="analyzeDomain()">Analyze</button>
+            </div>
+            <div id="analysisResult" class="analysis"></div>
+        </div>
+    </div>
+
+    <script>
+        setInterval(loadData, 30000); loadData();
+        function updateClock() { document.getElementById('clock').innerText = new Date().toLocaleString(); }
+        setInterval(updateClock, 1000); updateClock();
+
+        function loadData() { loadStatistics(); loadAlerts(); loadThreats(); }
+        function loadStatistics() {
+            fetch('/api/statistics').then(r => r.json()).then(d => {
+                document.getElementById('statsGrid').innerHTML = `
+              <div class="stat"><div class="icon">🌐</div><div class="value ok">${d.total_queries}</div><div>Total Queries</div></div>
+              <div class="stat"><div class="icon">⚠️</div><div class="value warn">${d.suspicious_queries}</div><div>Suspicious</div></div>
+              <div class="stat"><div class="icon">🚫</div><div class="value dangerTxt">${d.blocked_queries}</div><div>Blocked</div></div>
+              <div class="stat"><div class="icon">🔑</div><div class="value">${d.unique_domains}</div><div>Unique Domains</div></div>
+              <div class="stat"><div class="icon">🧩</div><div class="value warn">${d.high_entropy_domains}</div><div>High Entropy</div></div>
+              <div class="stat"><div class="icon">❓</div><div class="value ${d.nxdomain_rate > 15 ? 'dangerTxt' : 'warn'}">${d.nxdomain_rate}%</div><div>NXDomain Rate</div></div>`;
+            });
+        }
+        function loadAlerts() {
+            fetch('/api/alerts').then(r => r.json()).then(data => {
+                const rows = data.map(a => `
+              <tr class="${a.severity == 1 ? 'critical' : a.severity == 2 ? 'high' : 'medium'}">
+                <td>${new Date(a.timestamp).toLocaleTimeString()}</td>
+                <td>${a.source_ip}</td>
+                <td>${a.domain || 'N/A'}</td>
+                <td><span class="badge ${a.severity == 1 ? 'critical' : a.severity == 2 ? 'high' : 'medium'}">${a.category}</span></td>
+                <td>${a.description}</td>
+              </tr>`).join('');
+                document.getElementById('alertsList').innerHTML = rows || '<tr><td colspan="5">No alerts.</td></tr>';
+            });
+        }
+        function loadThreats() {
+            fetch('/api/top-threats').then(r => r.json()).then(data => {
+                document.getElementById('domainList').innerHTML = (data.domains || []).map(d => {
+                    const sev = d.risk_score >= 85 ? 'critical' : d.risk_score >= 60 ? 'high' : 'medium';
+                    const label = d.risk_score >= 85 ? 'CRITICAL' : d.risk_score >= 60 ? 'HIGH' : 'MEDIUM';
+                    return `<div class="threat-card">
+                <div class="threat-title">${d.domain}</div>
+                <div class="threat-meta">Queries: ${d.queries} | Risk Score: ${d.risk_score}</div>
+                <span class="threat-score ${sev}">${label}</span>
+              </div>`;
+                }).join('') || '<div class="threat-meta">No domains.</div>';
+
+                document.getElementById('ipList').innerHTML = (data.ips || []).map(ip => {
+                    const sev = ip.risk_score >= 85 ? 'critical' : ip.risk_score >= 60 ? 'high' : 'medium';
+                    const label = ip.risk_score >= 85 ? 'CRITICAL' : ip.risk_score >= 60 ? 'HIGH' : 'MEDIUM';
+                    return `<div class="threat-card">
+                <div class="threat-title">${ip.ip}</div>
+                <div class="threat-meta">Alerts: ${ip.alerts} | Risk Score: ${ip.risk_score}</div>
+                <span class="threat-score ${sev}">${label}</span>
+              </div>`;
+                }).join('') || '<div class="threat-meta">No IPs.</div>';
+            });
+        }
+        function analyzeDomain() {
+            const domain = document.getElementById('domainInput').value.trim();
+            if (!domain) { alert('Enter domain'); return; }
+            fetch('/api/analyze-domain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ domain }) })
+                .then(r => r.json()).then(d => {
+                    document.getElementById('analysisResult').style.display = 'block';
+                    document.getElementById('analysisResult').innerHTML =
+                        `Domain: ${d.domain}<br>Risk Score: ${d.risk_score}<br>Entropy: ${Number(d.entropy).toFixed(2)}<br>
+               DGA: ${d.is_dga ? 'Yes' : 'No'}<br>Tunneling: ${(d.tunneling_indicators || []).join(', ') || 'None'}<br>
+               Suspicious TLD: ${d.suspicious_tld ? 'Yes' : 'No'}<br>Time: ${new Date(d.analysis_time).toLocaleString()}`;
+                });
+        }
+        function refreshData() { loadData(); }
+        function exportReport() {
+            fetch('/api/export-report').then(r => r.json()).then(d => {
+                const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob); const a = document.createElement('a');
+                a.href = url; a.download = 'botnet_report.json'; a.click(); URL.revokeObjectURL(url);
+            });
+        }
+        function clearAlerts() { document.getElementById('alertsList').innerHTML = '<tr><td colspan="5">No alerts.</td></tr>'; }
+    </script>
+</body>
+</html>
